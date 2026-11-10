@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
-from src.api import air_quality_router, health_router, upload_router
+from src.api import air_quality_router, alerts_router, health_router, upload_router
 from src.api.exception_handlers import handle_city_not_found, handle_invalid_csv_file
 from src.configs.settings import ApiSettings
 from src.db.database import create_session_factory
@@ -23,6 +23,7 @@ def _include_routers(app: FastAPI):
     app.include_router(health_router.router)
     app.include_router(upload_router.router)
     app.include_router(air_quality_router.router)
+    app.include_router(alerts_router.router)
 
 
 def _add_exception_handlers(app: FastAPI):
