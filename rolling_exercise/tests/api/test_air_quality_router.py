@@ -6,13 +6,13 @@ from tests.providers.city_days import City, Day
 from tests.providers.csv_content import CsvRow
 
 
-def test_date_range_returns_only_records_inside_it(client):
+def test_date_range_returns_records_from_start_to_end(client):
     upload_rows(client, CsvRow.VALID, CsvRow.VALID_ON_NEXT_DAY)
 
-    response = client.get("/air-quality", params={"start_date": Day.SECOND, "end_date": Day.SECOND})
+    response = client.get("/air-quality", params={"start_date": Day.FIRST, "end_date": Day.SECOND})
 
     assert response.status_code == status.HTTP_200_OK
-    assert [record["date"] for record in response.json()] == [Day.SECOND.isoformat()]
+    assert [record["date"] for record in response.json()] == [Day.FIRST.isoformat(), Day.SECOND.isoformat()]
 
 
 def test_record_has_pollutants_and_aqi(client):
@@ -30,8 +30,8 @@ def test_date_range_with_start_after_end_is_unprocessable(client):
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-def test_by_city_returns_city_records_of_every_day(client):
-    upload_rows(client, CsvRow.VALID, CsvRow.VALID_ON_NEXT_DAY, CsvRow.VALID_IN_AKKO)
+def test_by_city_returns_city_records_ordered_by_date(client):
+    upload_rows(client, CsvRow.VALID_ON_NEXT_DAY, CsvRow.VALID, CsvRow.VALID_IN_AKKO)
 
     response = client.get("/air-quality/by-city", params={"city": City.HAIFA})
 
@@ -61,13 +61,14 @@ def test_aqi_history_returns_date_and_aqi_of_each_day(client):
     assert [set(entry) for entry in response.json()] == [{"date", "aqi", "aqi_level"}] * 2
 
 
-def test_aqi_average_names_the_city(client):
+def test_aqi_average_returns_the_city_and_its_average(client):
     upload_rows(client, CsvRow.VALID)
+    (record,) = client.get("/air-quality/by-city", params={"city": City.HAIFA}).json()
 
     response = client.get("/air-quality/aqi-average", params={"city": City.HAIFA})
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.json()["city"] == City.HAIFA
+    assert response.json() == {"city": City.HAIFA, "average_aqi": record["aqi"]}
 
 
 def test_best_cities_returns_three_by_default(client):

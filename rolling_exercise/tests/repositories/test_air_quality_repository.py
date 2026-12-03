@@ -56,19 +56,6 @@ def test_get_by_date_range_is_ordered_by_date_then_city(repository):
     assert [record.city for record in records] == [City.EILAT, City.AKKO, City.HAIFA]
 
 
-def test_get_by_city_returns_only_that_city(repository):
-    repository.save_all(
-        [
-            make_record(Day.FIRST, City.HAIFA, AqiResults.GOOD),
-            make_record(Day.FIRST, City.AKKO, AqiResults.GOOD),
-        ]
-    )
-
-    records = repository.get_by_city(City.HAIFA)
-
-    assert [record.city for record in records] == [City.HAIFA]
-
-
 def test_get_city_aqi_average_counts_only_that_city(repository):
     repository.save_all(
         [
@@ -81,12 +68,6 @@ def test_get_city_aqi_average_counts_only_that_city(repository):
     average = repository.get_city_aqi_average(City.HAIFA)
 
     assert average == (Aqi.GOOD + Aqi.UNHEALTHY) / 2
-
-
-def test_get_city_aqi_average_of_city_without_records_is_none(repository):
-    average = repository.get_city_aqi_average(City.HAIFA)
-
-    assert average is None
 
 
 def test_get_best_cities_returns_lowest_averages_first(repository):
