@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 
 from src.models.city_average_aqi import CityAverageAqi
 from src.repositories.air_quality_repository import AirQualityRepository
-from tests.providers.aqi import AqiResults
+from tests.providers.aqi import Aqi, AqiResults
 from tests.providers.city_days import City, Day
 from tests.records import make_record
 
@@ -30,56 +30,61 @@ def test_get_city_days_returns_only_those_dates(repository):
 def test_get_by_date_range_includes_both_ends(repository):
     repository.save_all(
         [
-            make_record(date=date(2024, 11, 18)),
-            make_record(date=date(2024, 11, 19)),
-            make_record(date=date(2024, 11, 20)),
-            make_record(date=date(2024, 11, 21)),
+            make_record(Day.FIRST, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.SECOND, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.THIRD, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.FOURTH, City.HAIFA, AqiResults.GOOD),
         ]
     )
 
-    records = repository.get_by_date_range(date(2024, 11, 19), date(2024, 11, 20))
+    records = repository.get_by_date_range(Day.SECOND, Day.THIRD)
 
-    assert [record.date for record in records] == [date(2024, 11, 19), date(2024, 11, 20)]
+    assert [record.date for record in records] == [Day.SECOND, Day.THIRD]
 
 
 def test_get_by_date_range_is_ordered_by_date_then_city(repository):
     repository.save_all(
         [
-            make_record(date=date(2024, 11, 20), city="Haifa"),
-            make_record(date=date(2024, 11, 20), city="Akko"),
-            make_record(date=date(2024, 11, 19), city="Eilat"),
+            make_record(Day.SECOND, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.SECOND, City.AKKO, AqiResults.GOOD),
+            make_record(Day.FIRST, City.EILAT, AqiResults.GOOD),
         ]
     )
 
-    records = repository.get_by_date_range(date(2024, 11, 19), date(2024, 11, 20))
+    records = repository.get_by_date_range(Day.FIRST, Day.SECOND)
 
-    assert [record.city for record in records] == ["Eilat", "Akko", "Haifa"]
+    assert [record.city for record in records] == [City.EILAT, City.AKKO, City.HAIFA]
 
 
 def test_get_by_city_returns_only_that_city(repository):
-    repository.save_all([make_record(city="haifa"), make_record(city="akko")])
+    repository.save_all(
+        [
+            make_record(Day.FIRST, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.FIRST, City.AKKO, AqiResults.GOOD),
+        ]
+    )
 
-    records = repository.get_by_city("haifa")
+    records = repository.get_by_city(City.HAIFA)
 
-    assert [record.city for record in records] == ["haifa"]
+    assert [record.city for record in records] == [City.HAIFA]
 
 
 def test_get_city_aqi_average_counts_only_that_city(repository):
     repository.save_all(
         [
-            make_record(date=date(2024, 11, 19), city="Haifa", aqi=100),
-            make_record(date=date(2024, 11, 20), city="Haifa", aqi=200),
-            make_record(date=date(2024, 11, 19), city="Akko", aqi=400),
+            make_record(Day.FIRST, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.SECOND, City.HAIFA, AqiResults.UNHEALTHY),
+            make_record(Day.FIRST, City.AKKO, AqiResults.HAZARDOUS),
         ]
     )
 
-    average = repository.get_city_aqi_average("Haifa")
+    average = repository.get_city_aqi_average(City.HAIFA)
 
-    assert average == 150
+    assert average == (Aqi.GOOD + Aqi.UNHEALTHY) / 2
 
 
-def test_get_city_aqi_average_of_unknown_city_is_none(repository):
-    average = repository.get_city_aqi_average("Atlantis")
+def test_get_city_aqi_average_of_city_without_records_is_none(repository):
+    average = repository.get_city_aqi_average(City.HAIFA)
 
     assert average is None
 
@@ -87,21 +92,20 @@ def test_get_city_aqi_average_of_unknown_city_is_none(repository):
 def test_get_best_cities_returns_lowest_averages_first(repository):
     repository.save_all(
         [
-            make_record(date=date(2024, 11, 19), city="Haifa", aqi=100),
-            make_record(date=date(2024, 11, 20), city="Haifa", aqi=200),
-            make_record(date=date(2024, 11, 19), city="Netanya", aqi=50),
-            make_record(date=date(2024, 11, 20), city="Netanya", aqi=70),
-            make_record(date=date(2024, 11, 19), city="Eilat", aqi=30),
-            make_record(date=date(2024, 11, 19), city="Akko", aqi=400),
+            make_record(Day.FIRST, City.HAIFA, AqiResults.GOOD),
+            make_record(Day.SECOND, City.HAIFA, AqiResults.UNHEALTHY),
+            make_record(Day.FIRST, City.NETANYA, AqiResults.HAZARDOUS),
+            make_record(Day.FIRST, City.AKKO, AqiResults.MODERATE),
+            make_record(Day.FIRST, City.EILAT, AqiResults.GOOD),
         ]
     )
 
     best_cities = repository.get_best_cities(count=3)
 
     assert best_cities == [
-        CityAverageAqi(city="Eilat", average_aqi=30),
-        CityAverageAqi(city="Netanya", average_aqi=60),
-        CityAverageAqi(city="Haifa", average_aqi=150),
+        CityAverageAqi(city=City.EILAT, average_aqi=Aqi.GOOD),
+        CityAverageAqi(city=City.AKKO, average_aqi=Aqi.MODERATE),
+        CityAverageAqi(city=City.HAIFA, average_aqi=(Aqi.GOOD + Aqi.UNHEALTHY) / 2),
     ]
 
 
