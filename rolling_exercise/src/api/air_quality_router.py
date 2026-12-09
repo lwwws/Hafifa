@@ -9,6 +9,9 @@ from src.models.city_average_aqi import CityAverageAqi
 from src.models.city_name import CityName
 from src.models.date_range_query import DateRangeQuery
 
+MIN_BEST_CITIES_COUNT = 1
+DEFAULT_BEST_CITIES_COUNT = 3
+
 router = APIRouter(prefix="/air-quality", tags=["air quality"])
 
 
@@ -38,6 +41,7 @@ def get_city_aqi_average(city: CityName, query_service: AirQualityQueryServiceDe
 
 @router.get("/best-cities")
 def get_best_cities(
-    query_service: AirQualityQueryServiceDependency, count: Annotated[int, Query(ge=1)] = 3
+    query_service: AirQualityQueryServiceDependency,
+    count: Annotated[int, Query(ge=MIN_BEST_CITIES_COUNT)] = DEFAULT_BEST_CITIES_COUNT,
 ) -> list[CityAverageAqi]:
     return query_service.get_best_cities(count)

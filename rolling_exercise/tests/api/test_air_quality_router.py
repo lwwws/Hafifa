@@ -1,9 +1,13 @@
 import pytest
 from fastapi import status
 
+from src.api.air_quality_router import DEFAULT_BEST_CITIES_COUNT, MIN_BEST_CITIES_COUNT
 from tests.api.uploads import upload_rows
 from tests.providers.city_days import City, Day
 from tests.providers.csv_content import CsvRow
+from tests.providers.response_fields import ResponseFields
+
+ALL_CITY_ROWS = (CsvRow.VALID, CsvRow.VALID_IN_AKKO, CsvRow.VALID_IN_EILAT, CsvRow.VALID_IN_NETANYA)
 
 
 def test_date_range_returns_records_from_start_to_end(client):
@@ -21,7 +25,7 @@ def test_record_has_pollutants_and_aqi(client):
     response = client.get("/air-quality", params={"start_date": Day.FIRST, "end_date": Day.FIRST})
 
     assert response.status_code == status.HTTP_200_OK
-    assert [set(record) for record in response.json()] == [{"date", "city", "pm25", "no2", "co2", "aqi", "aqi_level"}]
+    assert [set(record) for record in response.json()] == [ResponseFields.AIR_QUALITY_RECORD]
 
 
 def test_date_range_with_start_after_end_is_unprocessable(client):
@@ -58,7 +62,7 @@ def test_aqi_history_returns_date_and_aqi_of_each_day(client):
 
     assert response.status_code == status.HTTP_200_OK
     assert [entry["date"] for entry in response.json()] == [Day.FIRST.isoformat(), Day.SECOND.isoformat()]
-    assert [set(entry) for entry in response.json()] == [{"date", "aqi", "aqi_level"}] * 2
+    assert [set(entry) for entry in response.json()] == [ResponseFields.AQI_HISTORY_ENTRY] * 2
 
 
 def test_aqi_average_returns_the_city_and_its_average(client):
@@ -71,26 +75,26 @@ def test_aqi_average_returns_the_city_and_its_average(client):
     assert response.json() == {"city": City.HAIFA, "average_aqi": record["aqi"]}
 
 
-def test_best_cities_returns_three_by_default(client):
-    upload_rows(client, CsvRow.VALID, CsvRow.VALID_IN_AKKO, CsvRow.VALID_IN_EILAT, CsvRow.VALID_IN_NETANYA)
+def test_best_cities_returns_default_count(client):
+    upload_rows(client, *ALL_CITY_ROWS)
 
     response = client.get("/air-quality/best-cities")
 
     assert response.status_code == status.HTTP_200_OK
-    assert len(response.json()) == 3
+    assert len(response.json()) == DEFAULT_BEST_CITIES_COUNT
 
 
 def test_best_cities_count_can_be_chosen(client):
-    upload_rows(client, CsvRow.VALID, CsvRow.VALID_IN_AKKO, CsvRow.VALID_IN_EILAT, CsvRow.VALID_IN_NETANYA)
+    upload_rows(client, *ALL_CITY_ROWS)
 
-    response = client.get("/air-quality/best-cities", params={"count": 4})
+    response = client.get("/air-quality/best-cities", params={"count": len(ALL_CITY_ROWS)})
 
     assert response.status_code == status.HTTP_200_OK
-    assert len(response.json()) == 4
+    assert len(response.json()) == len(ALL_CITY_ROWS)
 
 
-def test_best_cities_count_below_one_is_unprocessable(client):
-    response = client.get("/air-quality/best-cities", params={"count": 0})
+def test_best_cities_count_below_minimum_is_unprocessable(client):
+    response = client.get("/air-quality/best-cities", params={"count": MIN_BEST_CITIES_COUNT - 1})
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
