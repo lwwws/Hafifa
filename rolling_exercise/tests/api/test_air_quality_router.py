@@ -1,11 +1,12 @@
 import pytest
 from fastapi import status
 
-from src.api.air_quality_router import DEFAULT_BEST_CITIES_COUNT, MIN_BEST_CITIES_COUNT
+from src.api.air_quality_router import MIN_BEST_CITIES_COUNT
 from tests.api.uploads import upload_rows
 from tests.providers.city_days import City, Day
 from tests.providers.csv_content import CsvRow
 from tests.providers.response_fields import ResponseFields
+from tests.providers.settings import TestSettings
 
 ALL_CITY_ROWS = (CsvRow.VALID, CsvRow.VALID_IN_AKKO, CsvRow.VALID_IN_EILAT, CsvRow.VALID_IN_NETANYA)
 
@@ -81,7 +82,7 @@ def test_best_cities_returns_default_count(client):
     response = client.get("/air-quality/best-cities")
 
     assert response.status_code == status.HTTP_200_OK
-    assert len(response.json()) == DEFAULT_BEST_CITIES_COUNT
+    assert len(response.json()) == TestSettings.DEFAULT_BEST_CITIES_COUNT
 
 
 def test_best_cities_count_can_be_chosen(client):

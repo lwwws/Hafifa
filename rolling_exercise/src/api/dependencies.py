@@ -37,8 +37,10 @@ def get_upload_service(
 UploadServiceDependency = Annotated[AirQualityUploadService, Depends(get_upload_service)]
 
 
-def get_air_quality_query_service(air_quality_repository: AirQualityRepositoryDependency) -> AirQualityQueryService:
-    return AirQualityQueryService(air_quality_repository)
+def get_air_quality_query_service(
+    request: Request, air_quality_repository: AirQualityRepositoryDependency
+) -> AirQualityQueryService:
+    return AirQualityQueryService(air_quality_repository, request.app.state.settings.default_best_cities_count)
 
 
 AirQualityQueryServiceDependency = Annotated[AirQualityQueryService, Depends(get_air_quality_query_service)]
