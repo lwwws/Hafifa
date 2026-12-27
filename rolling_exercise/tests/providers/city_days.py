@@ -6,6 +6,7 @@ class Day:
     SECOND = date(2024, 11, 20)
     THIRD = date(2024, 11, 21)
     FOURTH = date(2024, 11, 22)
+    INVALID = "2024-13-45"
 
 
 class City:
