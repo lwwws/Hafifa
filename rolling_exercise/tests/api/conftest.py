@@ -15,6 +15,7 @@ def settings(tmp_path) -> ApiSettings:
         api_host=TestSettings.API_HOST,
         api_port=TestSettings.API_PORT,
         max_request_body_size_bytes=TestSettings.MAX_REQUEST_BODY_SIZE_BYTES,
+        default_best_cities_count=TestSettings.DEFAULT_BEST_CITIES_COUNT,
     )
 
 

@@ -12,6 +12,9 @@ class CsvRow:
     ZERO_POLLUTANTS = csv_row(Day.FIRST, City.HAIFA, 0, 0, 0)
     VALID_WITH_UPPERCASE_CITY = csv_row(Day.FIRST, City.HAIFA.upper(), Pm25.GOOD, No2.GOOD, Co2.GOOD)
     VALID_ON_NEXT_DAY = csv_row(Day.SECOND, City.HAIFA, Pm25.GOOD, No2.GOOD, Co2.GOOD)
+    VALID_IN_AKKO = csv_row(Day.FIRST, City.AKKO, Pm25.GOOD, No2.GOOD, Co2.GOOD)
+    VALID_IN_EILAT = csv_row(Day.FIRST, City.EILAT, Pm25.GOOD, No2.GOOD, Co2.GOOD)
+    VALID_IN_NETANYA = csv_row(Day.FIRST, City.NETANYA, Pm25.GOOD, No2.GOOD, Co2.GOOD)
     SAME_CITY_AND_DAY_AS_VALID = csv_row(Day.FIRST, City.HAIFA, Pm25.MODERATE, No2.GOOD, Co2.GOOD)
 
     NAN_CO2 = csv_row(Day.FIRST, City.HAIFA, Pm25.GOOD, No2.GOOD, "NaN")

@@ -13,3 +13,4 @@ class ApiSettings(BaseSettings):
     api_host: str
     api_port: int = Field(gt=0)
     max_request_body_size_bytes: int = Field(gt=0)
+    default_best_cities_count: int = Field(gt=0)

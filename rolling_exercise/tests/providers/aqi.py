@@ -34,8 +34,14 @@ class Co2:
 class Aqi:
     GOOD = 30
     TOP_OF_GOOD = 50
+    MODERATE = 70
+    UNHEALTHY = 160
+    HAZARDOUS = 400
     MAX = 500
 
 
 class AqiResults:
     GOOD = AqiResult(aqi=Aqi.GOOD, aqi_level=AqiLevel.GOOD)
+    MODERATE = AqiResult(aqi=Aqi.MODERATE, aqi_level=AqiLevel.MODERATE)
+    UNHEALTHY = AqiResult(aqi=Aqi.UNHEALTHY, aqi_level=AqiLevel.UNHEALTHY)
+    HAZARDOUS = AqiResult(aqi=Aqi.HAZARDOUS, aqi_level=AqiLevel.HAZARDOUS)
