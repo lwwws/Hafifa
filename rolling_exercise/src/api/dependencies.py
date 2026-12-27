@@ -48,8 +48,15 @@ def get_air_quality_query_service(
 AirQualityQueryServiceDependency = Annotated[AirQualityQueryService, Depends(get_air_quality_query_service)]
 
 
-def get_alert_query_service(session: SessionDependency) -> AlertQueryService:
-    return AlertQueryService(AlertRepository(session))
+def get_alert_repository(session: SessionDependency) -> AlertRepository:
+    return AlertRepository(session)
+
+
+AlertRepositoryDependency = Annotated[AlertRepository, Depends(get_alert_repository)]
+
+
+def get_alert_query_service(alert_repository: AlertRepositoryDependency) -> AlertQueryService:
+    return AlertQueryService(alert_repository)
 
 
 AlertQueryServiceDependency = Annotated[AlertQueryService, Depends(get_alert_query_service)]
