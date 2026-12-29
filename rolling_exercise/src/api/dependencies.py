@@ -6,8 +6,10 @@ from sqlalchemy.orm import Session
 
 from src.parsing.air_quality_csv_parser import AirQualityCsvParser
 from src.repositories.air_quality_repository import AirQualityRepository
+from src.repositories.alert_repository import AlertRepository
 from src.services.air_quality_query_service import AirQualityQueryService
 from src.services.air_quality_upload_service import AirQualityUploadService
+from src.services.alert_query_service import AlertQueryService
 from src.services.aqi_calculator import AqiCalculator
 
 
@@ -44,3 +46,17 @@ def get_air_quality_query_service(
 
 
 AirQualityQueryServiceDependency = Annotated[AirQualityQueryService, Depends(get_air_quality_query_service)]
+
+
+def get_alert_repository(session: SessionDependency) -> AlertRepository:
+    return AlertRepository(session)
+
+
+AlertRepositoryDependency = Annotated[AlertRepository, Depends(get_alert_repository)]
+
+
+def get_alert_query_service(alert_repository: AlertRepositoryDependency) -> AlertQueryService:
+    return AlertQueryService(alert_repository)
+
+
+AlertQueryServiceDependency = Annotated[AlertQueryService, Depends(get_alert_query_service)]
